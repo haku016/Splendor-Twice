@@ -39,6 +39,9 @@ export interface PlayerState {
 }
 
 export const SCHEMA_VERSION = 1;
+export const TOKEN_LIMIT = 10;
+export const RESERVE_LIMIT = 3;
+export const WINNING_SCORE = 15;
 
 export interface GameState {
   schemaVersion: typeof SCHEMA_VERSION;
@@ -96,3 +99,8 @@ export interface ActionError {
 }
 
 export type ActionResult = { ok: true; state: GameState } | { ok: false; error: ActionError };
+
+/** Game state is plain JSON, so a JSON round trip is a full deep copy in any runtime. */
+export function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
