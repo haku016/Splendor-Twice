@@ -57,6 +57,7 @@ export function LocalGame({ initial, onExit }: { initial: LocalSave; onExit: () 
       lastMove={save.log[save.log.length - 1]}
       menuItems={[
         { label: T.backHome, onClick: onExit },
+        { label: T.openTheme, onClick: () => (location.hash = '#/theme') },
         { label: T.abandonGame, onClick: leave, confirm: T.abandonConfirm },
       ]}
       endActions={[{ label: T.newGame, onClick: leave }]}

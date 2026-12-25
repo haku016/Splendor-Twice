@@ -3,21 +3,39 @@
  * Subject: a pop concert at night. The table is a stage: plum backdrop, apricot spotlight,
  * neon-magenta for "your move". One memorable element: the spotlight on the active seat.
  */
+/*
+ * Encore design tokens: "romance movie night".
+ * Pastel blush-to-lavender lobby, berry ink, love-pink for actions, mint for "whose turn".
+ * One memorable element: every card is a cinema ticket with notched sides.
+ */
 :root {
-  --stage: #2b1442;
-  --stage-deep: #170a26;
-  --stage-raise: #3a1f57;
-  --stage-line: #5b3a80;
-  --apricot: #ffc9a0;
-  --magenta: #ff4fa0;
-  --text: #fff4ec;
-  --muted: #c9b6e2;
+  --bg-top: #ffd9e8;
+  --bg-bottom: #e7dcff;
+  --surface: rgba(255, 250, 253, 0.86);
+  --surface-solid: #fffafd;
+  --line: #efb2cc;
+  --ink: #3a1033;
+  --muted: #7a4a6e;
+  --love: #ff3d7f;
+  --love-ink: #ffffff;
+  --mint: #2fbf9b;
+  --mint-soft: #c9f3e6;
+  --cinema: #2a0f2e;
 
-  --gem-white: #f5f1fa;
+  /* legacy aliases used across components */
+  --stage: var(--surface-solid);
+  --stage-deep: var(--cinema);
+  --stage-raise: var(--surface);
+  --stage-line: var(--line);
+  --apricot: var(--love);
+  --magenta: var(--love);
+  --text: var(--ink);
+
+  --gem-white: #fbf8fd;
   --gem-blue: #2f6fe0;
   --gem-green: #178f58;
   --gem-red: #e0344d;
-  --gem-black: #1f1a26;
+  --gem-black: #221c29;
   --gem-gold: #ffc53d;
 
   --ink-white: #3a2a4a;
@@ -33,12 +51,12 @@
   --pad: 8px;
   --dock-h: 200px;
 
-  color-scheme: dark;
+  color-scheme: light;
   font-family: 'Be Vietnam Pro', system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.4;
-  color: var(--text);
-  background: var(--stage-deep);
+  color: var(--ink);
+  background: var(--bg-bottom);
 }
 
 * {
@@ -53,8 +71,8 @@ body {
 
 body {
   background:
-    radial-gradient(120% 60% at 50% -10%, rgba(255, 201, 160, 0.16), transparent 60%),
-    linear-gradient(180deg, var(--stage) 0%, var(--stage-deep) 100%) fixed;
+    radial-gradient(90% 50% at 85% 0%, rgba(255, 255, 255, 0.7), transparent 60%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%) fixed;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
@@ -70,7 +88,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid var(--apricot);
+  outline: 3px solid var(--mint);
   outline-offset: 2px;
 }
 
@@ -89,12 +107,12 @@ input {
 }
 
 /* ---------- gem colours ---------- */
-.gem-white { --fill: var(--gem-white); --ink: var(--ink-white); }
-.gem-blue { --fill: var(--gem-blue); --ink: var(--ink-blue); }
-.gem-green { --fill: var(--gem-green); --ink: var(--ink-green); }
-.gem-red { --fill: var(--gem-red); --ink: var(--ink-red); }
-.gem-black { --fill: var(--gem-black); --ink: var(--ink-black); }
-.gem-gold { --fill: var(--gem-gold); --ink: var(--ink-gold); }
+.gem-white { --fill: var(--gem-white); --gink: var(--ink-white); }
+.gem-blue { --fill: var(--gem-blue); --gink: var(--ink-blue); }
+.gem-green { --fill: var(--gem-green); --gink: var(--ink-green); }
+.gem-red { --fill: var(--gem-red); --gink: var(--ink-red); }
+.gem-black { --fill: var(--gem-black); --gink: var(--ink-black); }
+.gem-gold { --fill: var(--gem-gold); --gink: var(--ink-gold); }
 
 .gem-icon {
   display: block;
@@ -126,7 +144,7 @@ input {
   font-weight: 800;
   font-size: 20px;
   letter-spacing: -0.02em;
-  color: var(--apricot);
+  color: var(--love);
 }
 
 .turn-label {
@@ -155,8 +173,8 @@ input {
 .final-banner {
   border-radius: 12px;
   padding: 8px 12px;
-  background: var(--magenta);
-  color: #2b0618;
+  background: var(--love);
+  color: var(--love-ink);
   font-weight: 700;
   font-size: 14px;
 }
@@ -196,10 +214,11 @@ input {
 }
 
 .opponent.active {
-  border-color: var(--apricot);
+  border-color: var(--mint);
+  border-width: 2px;
   background:
-    radial-gradient(90% 120% at 50% -30%, rgba(255, 201, 160, 0.55), transparent 70%),
-    var(--stage-raise);
+    radial-gradient(90% 130% at 50% -30%, var(--mint-soft), transparent 75%),
+    var(--surface-solid);
 }
 
 .opponent-name {
@@ -243,8 +262,9 @@ input {
   width: 64px;
   height: 56px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 201, 160, 0.6);
-  background: linear-gradient(160deg, #4b2770, #2a1442);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(58, 16, 51, 0.18);
+  background: var(--cinema);
   padding: 4px;
   display: flex;
   flex-direction: column;
@@ -260,11 +280,31 @@ input {
   border-radius: 18px;
 }
 
+.noble-art {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+}
+
+.noble::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(42, 15, 46, 0.55), transparent 40%, transparent 60%, rgba(42, 15, 46, 0.6));
+}
+
+.noble-points,
+.noble-reqs {
+  position: relative;
+  z-index: 1;
+}
+
 .noble-points {
   font-weight: 800;
   font-size: 16px;
   line-height: 1;
-  color: var(--apricot);
+  color: #ffffff;
+  text-shadow: 0 1px 2px #000;
 }
 
 .noble.big .noble-points {
@@ -305,10 +345,10 @@ input {
   min-height: 32px;
   padding: 0 10px;
   border-radius: 999px;
-  border: 1px dashed var(--stage-line);
-  background: transparent;
+  border: 1px dashed var(--muted);
+  background: var(--surface);
   font-size: 12px;
-  color: var(--muted);
+  color: var(--ink);
   position: relative;
 }
 
@@ -342,14 +382,18 @@ input {
 }
 
 .card {
+  --notch: radial-gradient(circle 6px at 0 58%, #0000 96%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 6px at 100% 58%, #0000 96%, #000) right / 51% 100% no-repeat;
+  -webkit-mask: var(--notch);
+  mask: var(--notch);
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 0;
   border: 3px solid var(--fill);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
-  background: var(--stage-raise);
+  background: var(--cinema);
+  color: #ffffff;
   overflow: hidden;
   text-align: left;
 }
@@ -361,40 +405,10 @@ input {
   background-position: var(--focus, 50% 30%);
 }
 
-.card-art.default {
-  background:
-    radial-gradient(80% 60% at 70% 45%, color-mix(in srgb, var(--fill) 55%, transparent), transparent 70%),
-    linear-gradient(160deg, #452566, #1f0f33);
-}
-
-.card-art .watermark {
-  position: absolute;
-  right: -10%;
-  bottom: 18%;
-  width: 70%;
-  height: 70%;
-  color: var(--fill);
-  opacity: 0.35;
-}
-
-.card.gem-black {
-  border-color: #0b0810;
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55);
-}
-
-.card.gem-black .watermark {
-  color: #a79cbc;
-}
-
-.card.gem-black .card-art.default {
-  background:
-    radial-gradient(80% 60% at 70% 45%, rgba(167, 156, 188, 0.25), transparent 70%),
-    linear-gradient(160deg, #3a2f47, #120c1a);
-}
-
-.card-art .watermark svg {
-  width: 100%;
-  height: 100%;
+.card.gem-white {
+  border-color: #ffffff;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
 }
 
 .card-top,
@@ -432,7 +446,7 @@ input {
   height: 22px;
   border-radius: 50%;
   background: var(--fill);
-  color: var(--ink);
+  color: var(--gink);
   font-size: 14px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
 }
@@ -445,7 +459,7 @@ input {
   padding: 0 2px;
   border-radius: 9px;
   background: var(--fill);
-  color: var(--ink);
+  color: var(--gink);
   font-size: 12px;
   font-weight: 800;
   line-height: 1;
@@ -460,8 +474,8 @@ input {
   transform: translateX(-50%);
   border-radius: 999px;
   padding: 1px 6px;
-  background: var(--apricot);
-  color: #3a1a00;
+  background: var(--mint);
+  color: #ffffff;
   font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
@@ -471,11 +485,11 @@ input {
 .card-back {
   display: grid;
   place-items: center;
-  border: 2px solid var(--stage-line);
+  border: 2px solid #ffffff;
   background:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0 6px, transparent 6px 12px),
-    linear-gradient(160deg, #3e2160, #1e0e31);
-  color: var(--apricot);
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 6px, transparent 6px 12px),
+    linear-gradient(160deg, #6b2a5f, var(--cinema));
+  color: #ffd9e8;
   font-weight: 800;
   font-size: 14px;
 }
@@ -499,11 +513,37 @@ input {
   display: grid;
   place-items: center;
   background: var(--fill);
-  color: var(--ink);
-  font-size: 22px;
+  color: var(--gink);
   box-shadow:
-    inset 0 -3px 0 rgba(0, 0, 0, 0.25),
-    0 0 0 2px rgba(255, 255, 255, 0.25);
+    inset 0 -3px 0 rgba(0, 0, 0, 0.2),
+    0 0 0 2px #ffffff,
+    0 2px 6px rgba(58, 16, 51, 0.25);
+}
+
+.token-logo {
+  width: 62%;
+  height: 62%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.token-symbol {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: var(--fill);
+  font-size: 13px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.gem-white .token-symbol {
+  color: var(--ink-white);
 }
 
 .token.empty {
@@ -512,12 +552,13 @@ input {
 
 .token.selected {
   box-shadow:
-    inset 0 -3px 0 rgba(0, 0, 0, 0.25),
-    0 0 0 3px var(--stage-deep),
-    0 0 0 6px var(--magenta);
+    inset 0 -3px 0 rgba(0, 0, 0, 0.2),
+    0 0 0 3px #ffffff,
+    0 0 0 6px var(--love);
 }
 
 .token .count {
+  color: var(--ink) !important;
   position: absolute;
   right: -6px;
   bottom: -4px;
@@ -525,9 +566,9 @@ input {
   height: 22px;
   padding: 0 4px;
   border-radius: 11px;
-  background: var(--stage-deep);
-  color: var(--text);
-  border: 1px solid var(--stage-line);
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid var(--line);
   font-size: 12px;
   font-weight: 800;
   display: grid;
@@ -537,13 +578,13 @@ input {
 
 .token .picked {
   position: absolute;
-  left: -6px;
+  right: -6px;
   top: -6px;
   min-width: 22px;
   height: 22px;
   border-radius: 11px;
-  background: var(--magenta);
-  color: #2b0618;
+  background: var(--love);
+  color: var(--love-ink);
   font-size: 12px;
   font-weight: 800;
   display: grid;
@@ -563,8 +604,9 @@ input {
   right: 0;
   bottom: 0;
   z-index: 10;
-  background: rgba(23, 10, 38, 0.96);
-  border-top: 1px solid var(--stage-line);
+  background: rgba(255, 250, 253, 0.94);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 16px rgba(58, 16, 51, 0.12);
   padding: 8px calc(env(safe-area-inset-right) + var(--pad)) calc(env(safe-area-inset-bottom) + 8px)
     calc(env(safe-area-inset-left) + var(--pad));
   backdrop-filter: blur(8px);
@@ -583,7 +625,7 @@ input {
   display: block;
   height: 3px;
   margin: -8px -8px 0;
-  background: linear-gradient(90deg, transparent, var(--magenta), transparent);
+  background: linear-gradient(90deg, transparent, var(--mint), transparent);
 }
 
 .dock-head {
@@ -604,7 +646,7 @@ input {
 .dock-score {
   font-weight: 800;
   font-size: 22px;
-  color: var(--apricot);
+  color: var(--love);
   font-variant-numeric: tabular-nums;
 }
 
@@ -629,17 +671,37 @@ input {
 }
 
 .holding .chip {
+  position: relative;
   width: 34px;
   height: 34px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--fill);
-  color: var(--ink);
+  color: var(--gink);
   font-weight: 800;
   font-size: 15px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 0 1px var(--line);
   font-variant-numeric: tabular-nums;
+}
+
+.chip-symbol {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: var(--fill);
+  font-size: 10px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.gem-white .chip-symbol {
+  color: var(--ink-white);
 }
 
 .holding .bonus {
@@ -668,9 +730,9 @@ input {
 }
 
 .btn.primary {
-  background: var(--magenta);
-  border-color: var(--magenta);
-  color: #2b0618;
+  background: var(--love);
+  border-color: var(--love);
+  color: var(--love-ink);
 }
 
 .btn.grow {
@@ -701,7 +763,7 @@ input {
   position: fixed;
   inset: 0;
   z-index: 20;
-  background: rgba(8, 2, 16, 0.6);
+  background: rgba(42, 15, 46, 0.45);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -712,8 +774,8 @@ input {
   max-width: 560px;
   max-height: 88dvh;
   overflow-y: auto;
-  background: var(--stage);
-  border: 1px solid var(--stage-line);
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
   border-bottom: 0;
   border-radius: var(--r-panel) var(--r-panel) 0 0;
   padding: 16px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px)
@@ -846,8 +908,8 @@ input {
   padding: 24px;
   text-align: center;
   background:
-    radial-gradient(60% 50% at 50% 0%, rgba(255, 201, 160, 0.35), transparent 70%),
-    var(--stage-deep);
+    radial-gradient(60% 45% at 50% 0%, rgba(255, 255, 255, 0.85), transparent 70%),
+    linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
 }
 
 .curtain h1,
@@ -880,7 +942,8 @@ input {
 }
 
 .ranking li.win {
-  border-color: var(--apricot);
+  border-color: var(--mint);
+  border-width: 2px;
 }
 
 .ranking .rank-name {
@@ -891,7 +954,7 @@ input {
 .ranking .rank-points {
   font-weight: 800;
   font-size: 20px;
-  color: var(--apricot);
+  color: var(--love);
 }
 
 /* ---------- home ---------- */
@@ -909,7 +972,7 @@ input {
   font-size: 44px;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: var(--apricot);
+  color: var(--love);
   line-height: 1;
 }
 
@@ -944,9 +1007,9 @@ input {
   min-width: 0;
   min-height: 44px;
   border-radius: 12px;
-  border: 1px solid var(--stage-line);
-  background: var(--stage-deep);
-  color: var(--text);
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink);
   padding: 0 12px;
 }
 
@@ -961,7 +1024,7 @@ input {
   width: 22px;
   height: 22px;
   margin-top: 2px;
-  accent-color: var(--magenta);
+  accent-color: var(--love);
 }
 
 .check small {
@@ -990,4 +1053,79 @@ input {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- theme panel ---------- */
+.file-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #ffe1e8;
+  color: #9b1238;
+  font-weight: 700;
+}
+
+.focus-editor summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.focus-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.focus-preview {
+  flex: 0 0 auto;
+  background-size: cover;
+  border-radius: 8px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.focus-preview.card {
+  width: 60px;
+  aspect-ratio: 5 / 7;
+}
+
+.focus-preview.noble,
+.focus-preview.logo {
+  width: 60px;
+  height: 60px;
+}
+
+.focus-sliders {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.focus-sliders input {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--love);
+}
+
+.back-button {
+  align-self: flex-start;
 }

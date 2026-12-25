@@ -37,7 +37,7 @@ export function errorText(error: ActionError): string {
 
 export const T = {
   appName: 'Encore',
-  tagline: 'Gom token, mua thẻ, mời quý tộc tới đêm diễn của bạn.',
+  tagline: 'Gom vé, sưu tầm cảnh phim, mời các đêm công chiếu ghé thăm.',
   newLocalGame: 'Chơi chung một máy',
   players: 'Người chơi',
   playerName: (n: number) => `Tên người chơi ${n}`,
@@ -98,4 +98,11 @@ export const T = {
   details: 'Chi tiết',
   lastMove: 'Nước vừa đi',
   menu: 'Menu',
+  themeTitle: 'Bộ ảnh',
+  themeHelp:
+    'Chọn file zip có ảnh WebP, PNG hoặc JPG đặt tên theo quy ước: nobles/01 đến nobles/10, cards/{màu}-{cấp}, token/logo. Ảnh chỉ lưu trên máy này, không gửi lên server.',
+  themeAdjust: 'Chỉnh vị trí ảnh',
+  themeDeleteConfirm: 'Xóa bộ ảnh đã nhập trên máy này?',
+  openTheme: 'Bộ ảnh',
+  back: 'Quay lại',
 } as const;

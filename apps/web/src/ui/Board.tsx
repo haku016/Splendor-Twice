@@ -11,12 +11,13 @@ import {
   type Tier,
 } from '@encore/engine';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { GEM_NAME, T } from '../i18n/vi';
 import { ActionButton, isLegal, type ActionContext } from './ActionButton';
 import { CardView } from './CardView';
 import { costBreakdown } from './cost';
 import { GemIcon } from './GemIcon';
+import { TokenFace } from './TokenFace';
 import { NobleView, nobleLabel } from './NobleView';
 import { selectionToAction, toggleGem, type Selection } from './selection';
 import {
@@ -60,7 +61,15 @@ type Open =
 
 export function Board(props: BoardProps) {
   const { view, me } = props;
-  const [selection, setSelection] = useState<Selection>({});
+  // A selection belongs to one turn and phase; a new turn starts empty without an effect race.
+  const turnKey = `${view.turn}:${view.phase}:${view.current}`;
+  const [picked, setPicked] = useState<{ key: string; sel: Selection }>({ key: turnKey, sel: {} });
+  const selection = picked.key === turnKey ? picked.sel : {};
+  const setSelection = (next: Selection | ((s: Selection) => Selection)) =>
+    setPicked((p) => {
+      const base = p.key === turnKey ? p.sel : {};
+      return { key: turnKey, sel: typeof next === 'function' ? next(base) : next };
+    });
   const [open, setOpen] = useState<Open>(null);
   const [goldHint, setGoldHint] = useState(false);
 
@@ -79,9 +88,6 @@ export function Board(props: BoardProps) {
     },
     interactive: props.interactive,
   };
-
-  // A new turn or phase clears any half-made token choice.
-  useEffect(() => setSelection({}), [view.turn, view.phase, view.current]);
 
   const opponents = view.players
     .map((_, i) => view.players[(Math.max(mySeat, 0) + i) % n]!)
@@ -194,7 +200,7 @@ export function Board(props: BoardProps) {
                     setSelection((s) => toggleGem(s, t as Gem, view.bank));
                   }}
                 >
-                  <GemIcon gem={t} />
+                  <TokenFace gem={t} />
                   <span class="count" aria-hidden="true">
                     {view.bank[t]}
                   </span>
@@ -287,6 +293,9 @@ function MyHoldings({ seat }: { seat: PlayerView['players'][number] }) {
         <span key={t} class={`holding gem-${t}`}>
           <span class="chip" aria-label={`${seat.tokens[t]} token ${GEM_NAME[t]}`}>
             {seat.tokens[t]}
+            <span class="chip-symbol" aria-hidden="true">
+              <GemIcon gem={t} />
+            </span>
           </span>
           <span class="bonus" aria-label={t === 'gold' ? undefined : `${bonuses[t as Gem]} bonus ${GEM_NAME[t]}`}>
             {t === 'gold' ? '' : <>+{bonuses[t as Gem]}</>}

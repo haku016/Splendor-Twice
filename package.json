@@ -10,7 +10,9 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
-    "e2e": "playwright test -c e2e/playwright.config.ts"
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "check:credits": "node scripts/check-credits.mjs",
+    "test:scripts": "node --test scripts/"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

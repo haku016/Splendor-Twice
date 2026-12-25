@@ -1,5 +1,7 @@
 import { CARD_BY_ID, GEMS, type Tier } from '@encore/engine';
 import { GEM_NAME, T } from '../i18n/vi';
+import { cardKey } from '../theme/keys';
+import { bg, useTheme } from '../theme/ThemeContext';
 import { GemIcon } from './GemIcon';
 
 export function cardLabel(cardId: string): string {
@@ -19,14 +21,11 @@ interface CardViewProps {
 
 export function CardView({ cardId, flag, onClick }: CardViewProps) {
   const card = CARD_BY_ID[cardId]!;
+  const art = useTheme().image(cardKey(card.bonus, card.tier));
   const label = cardLabel(cardId) + (flag ? `, ${flag === '✓' ? 'mua được' : `mua được với ${flag.slice(1)} vàng`}` : '');
   return (
     <button type="button" class={`card gem-${card.bonus}`} onClick={onClick} aria-label={label} disabled={!onClick}>
-      <span class="card-art default" aria-hidden="true">
-        <span class="watermark">
-          <GemIcon gem={card.bonus} />
-        </span>
-      </span>
+      <span class="card-art" aria-hidden="true" style={bg(art)} />
       <span class="card-top" aria-hidden="true">
         <span class="card-points">{card.points > 0 ? card.points : ''}</span>
         <span class="card-bonus">

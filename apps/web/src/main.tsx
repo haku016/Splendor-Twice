@@ -4,5 +4,11 @@ import '@fontsource/be-vietnam-pro/800.css';
 import './styles/app.css';
 import { render } from 'preact';
 import { App } from './App';
+import { ThemeProvider } from './theme/ThemeContext';
 
-render(<App />, document.getElementById('app')!);
+render(
+  <ThemeProvider>
+    <App />
+  </ThemeProvider>,
+  document.getElementById('app')!,
+);

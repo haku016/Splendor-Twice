@@ -4,6 +4,7 @@ import { LocalGame } from './local/LocalGame';
 import { LocalSetup } from './local/LocalSetup';
 import { loadLocal, saveLocal, type LocalSave } from './local/storage';
 import { parseRoute, type Route } from './router';
+import { ThemePanel } from './theme/ThemePanel';
 
 function useRoute(): [Route, (hash: string) => void] {
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
@@ -19,11 +20,24 @@ export function App() {
   const [route, go] = useRoute();
   const [save, setSave] = useState<LocalSave | null>(() => loadLocal());
 
-  if (route.name === 'local' && save) {
+  if (route.name === 'theme') {
+    return (
+      <div class="home">
+        <button type="button" class="btn back-button" onClick={() => (history.length > 1 ? history.back() : go('#/'))}>
+          {T.back}
+        </button>
+        <ThemePanel />
+      </div>
+    );
+  }
+
+  // The running game keeps its own state and saves every move; re-read it when returning to it.
+  const current = route.name === 'local' ? (loadLocal() ?? save) : null;
+  if (route.name === 'local' && current) {
     return (
       <LocalGame
-        key={save.state.players.map((p) => p.id).join() + save.state.turn}
-        initial={save}
+        key={current.state.players.map((p) => p.id).join()}
+        initial={current}
         onExit={() => {
           setSave(loadLocal());
           go('#/');
@@ -50,6 +64,7 @@ export function App() {
           go('#/local');
         }}
       />
+      <ThemePanel />
     </div>
   );
 }
