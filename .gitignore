@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+coverage/
+playwright-report/
+test-results/
+.superpowers/
+theme-private/
+*.theme.zip
+# Reference material only, not redistributed
+*.pdf
+# Local agent tooling
+.agents/
+.claude/
+skills-lock.json
