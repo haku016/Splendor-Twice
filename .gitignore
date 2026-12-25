@@ -14,3 +14,4 @@ theme-private/
 .agents/
 .claude/
 skills-lock.json
+apps/server/worker-configuration.d.ts

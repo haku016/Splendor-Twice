@@ -2,6 +2,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { T } from './i18n/vi';
 import { LocalGame } from './local/LocalGame';
 import { LocalSetup } from './local/LocalSetup';
+import { OnlinePanel } from './online/OnlinePanel';
+import { OnlineRoom } from './online/OnlineRoom';
 import { loadLocal, saveLocal, type LocalSave } from './local/storage';
 import { parseRoute, type Route } from './router';
 import { ThemePanel } from './theme/ThemePanel';
@@ -31,6 +33,10 @@ export function App() {
     );
   }
 
+  if (route.name === 'room') {
+    return <OnlineRoom key={route.code} code={route.code} onExit={() => go('#/')} />;
+  }
+
   // The running game keeps its own state and saves every move; re-read it when returning to it.
   const current = route.name === 'local' ? (loadLocal() ?? save) : null;
   if (route.name === 'local' && current) {
@@ -57,6 +63,7 @@ export function App() {
           {T.continueGame}
         </button>
       )}
+      <OnlinePanel onRoom={(code) => go(`#/room/${code}`)} />
       <LocalSetup
         onStart={(s) => {
           saveLocal(s);

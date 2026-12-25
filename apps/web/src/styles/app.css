@@ -1129,3 +1129,149 @@ input {
 .back-button {
   align-self: flex-start;
 }
+
+/* ---------- online ---------- */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.form-field input {
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink);
+  padding: 0 14px;
+  /* 16px keeps iOS from zooming into the field. */
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.form-field input:focus-visible {
+  outline: 3px solid var(--love);
+  outline-offset: 1px;
+}
+
+.join-code {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.join-code input {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.online-panel h2,
+.join-form h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.form-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ffe1ea;
+  color: #a3123f;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* The room code is the thing people read aloud to each other: make it the hero of the lobby. */
+.room-code {
+  margin: 12px 0 0;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--cinema);
+  font-variant-numeric: tabular-nums;
+}
+
+.lobby h1 {
+  font-size: 22px;
+  color: var(--muted);
+}
+
+.seat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seat-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+}
+
+.seat-name {
+  font-weight: 800;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seat-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--love);
+}
+
+.conn-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #b9a3b4;
+  flex: none;
+}
+
+.seat-list .online .conn-dot,
+.conn-open .conn-dot {
+  background: var(--mint);
+}
+
+.conn-offline .conn-dot {
+  background: #e0344d;
+}
+
+.conn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.conn-offline {
+  color: #a3123f;
+}
+
+.conn-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.notice h1 {
+  font-size: 30px;
+}

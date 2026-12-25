@@ -1,0 +1,23 @@
+{
+  "name": "@encore/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types && tsc -p tsconfig.json",
+    "test": "vitest run -c vitest.node.config.ts && vitest run -c vitest.config.ts",
+    "types": "wrangler types"
+  },
+  "dependencies": {
+    "@encore/engine": "*",
+    "@encore/protocol": "*"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

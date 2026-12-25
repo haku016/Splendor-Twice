@@ -1,5 +1,5 @@
 import { CARD_BY_ID } from './cards';
-import { TIERS, clone, type GameState, type Phase, type PlayerState, type Tier, type TokenCounts } from './types';
+import { SCHEMA_VERSION, TIERS, clone, type GameState, type Phase, type PlayerState, type Tier, type TokenCounts } from './types';
 
 export interface ReservedView {
   /** null when another player reserved it face down. */
@@ -55,5 +55,35 @@ export function playerView(state: GameState, viewerId: string | null): PlayerVie
     finalRound: s.finalRound,
     passesInRow: s.passesInRow,
     turn: s.turn,
+  };
+}
+
+/**
+ * Rebuild a GameState from one player's view, with placeholder ids for cards the viewer cannot see.
+ * Good for validation only (legalActions, applyAction error codes), never as the source of truth.
+ */
+export function stateFromView(view: PlayerView): GameState {
+  const v = clone(view);
+  const decks = {} as Record<Tier, string[]>;
+  for (const tier of TIERS) decks[tier] = Array.from({ length: v.deckCounts[tier] }, (_, i) => `hidden-${tier}-deck-${i}`);
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    players: v.players.map((p, seat) => ({
+      ...p,
+      reserved: p.reserved.map((r, i) => ({
+        cardId: r.cardId ?? `hidden-${r.tier}-seat${seat}-${i}`,
+        fromDeck: r.fromDeck,
+      })),
+    })),
+    startPlayer: v.startPlayer,
+    current: v.current,
+    phase: v.phase,
+    bank: v.bank,
+    decks,
+    market: v.market,
+    nobles: v.nobles,
+    finalRound: v.finalRound,
+    passesInRow: v.passesInRow,
+    turn: v.turn,
   };
 }

@@ -14,7 +14,8 @@
     "@encore/engine": "*",
     "@fontsource/be-vietnam-pro": "^6.0.0",
     "fflate": "^0.8.4",
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "@encore/protocol": "*"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

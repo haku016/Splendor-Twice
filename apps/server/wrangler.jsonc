@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "encore-server",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "vars": {
+    // Pages origin plus local dev servers. The WebSocket also requires a session token, this is only an extra layer.
+    "ALLOWED_ORIGINS": "https://haku016.github.io,http://localhost:5173,http://localhost:4173"
+  },
+  "observability": { "enabled": true }
+}

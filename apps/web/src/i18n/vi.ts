@@ -1,14 +1,7 @@
-import type { ActionError, ErrorCode, Token } from '@encore/engine';
+import type { ActionError, ErrorCode } from '@encore/engine';
 
 /** All user-facing Vietnamese copy lives here. */
-export const GEM_NAME: Record<Token, string> = {
-  white: 'Trắng',
-  blue: 'Lam',
-  green: 'Lục',
-  red: 'Đỏ',
-  black: 'Đen',
-  gold: 'Vàng',
-};
+export { GEM_NAME } from '@encore/protocol';
 
 const ERROR_TEXT: Record<ErrorCode, string> = {
   GAME_OVER: 'Ván đã kết thúc',
@@ -105,4 +98,71 @@ export const T = {
   themeDeleteConfirm: 'Xóa bộ ảnh đã nhập trên máy này?',
   openTheme: 'Bộ ảnh',
   back: 'Quay lại',
+  // Online play
+  createRoom: 'Tạo phòng online',
+  creatingRoom: 'Đang tạo phòng…',
+  createRoomFailed: 'Không tạo được phòng. Kiểm tra mạng rồi thử lại.',
+  joinRoom: 'Vào phòng',
+  roomCode: 'Mã phòng',
+  roomCodeHint: '6 ký tự, ví dụ K7MQ2D',
+  online: 'Chơi online',
+  yourName: 'Tên của bạn',
+  pin: 'PIN 6 số',
+  pinHint: 'Tự đặt và nhớ PIN. Dùng tên và PIN này để vào lại từ máy khác.',
+  pinHintReturning: 'Ván đã bắt đầu. Nhập đúng tên và PIN bạn đã đặt để vào lại ghế.',
+  pinInvalid: 'PIN gồm đúng 6 chữ số',
+  enterRoom: 'Vào phòng',
+  lobbyTitle: (code: string) => `Phòng ${code}`,
+  shareLink: 'Gửi link phòng',
+  linkCopied: 'Đã copy link phòng',
+  host: 'chủ phòng',
+  startGame: 'Bắt đầu ván',
+  needTwo: 'Cần ít nhất 2 người để bắt đầu',
+  waitingHost: 'Chờ chủ phòng bắt đầu ván',
+  seatsCount: (n: number) => `${n}/4 người`,
+  connecting: 'Đang kết nối…',
+  connected: 'Đã kết nối',
+  offline: 'Mất kết nối. Đang thử lại…',
+  offlinePlayers: (names: string) => `${names} đang offline`,
+  sending: 'Đang gửi nước đi…',
+  replacedTitle: 'Bạn đang mở phòng này ở nơi khác',
+  replacedHint: 'Tab hoặc máy khác đã nhận ghế của bạn. Tab này không tự kết nối lại.',
+  useHere: 'Chơi ở tab này',
+  notFoundTitle: 'Không tìm thấy phòng',
+  notFoundHint: 'Mã phòng sai, hoặc phòng đã bị xóa sau 30 ngày không ai chơi.',
+  reloadTitle: 'Đã có bản mới',
+  reloadHint: 'Tải lại trang để tiếp tục chơi. Ván của bạn vẫn được giữ.',
+  reloadButton: 'Tải lại trang',
+  abandonedTitle: (name: string) => `${name} đã bỏ ván`,
+  abandonOnline: 'Bỏ ván cho cả phòng',
+  abandonOnlineConfirm: 'Bỏ ván cho cả phòng? Mọi người sẽ không chơi tiếp được.',
+  leaveRoom: 'Rời phòng (vẫn giữ ghế)',
 } as const;
+
+const SERVER_TEXT: Record<string, string> = {
+  ROOM_NOT_FOUND: 'Không tìm thấy phòng',
+  BAD_MESSAGE: 'Có lỗi khi gửi dữ liệu',
+  RATE_LIMITED: 'Bạn thao tác nhanh quá, chờ chút rồi thử lại',
+  HELLO_FIRST: 'Đang kết nối, thử lại sau giây lát',
+  SESSION_INVALID: 'Phiên cũ đã hết hạn, hãy vào lại bằng tên và PIN',
+  NAME_INVALID: 'Tên cần từ 1 đến 24 ký tự',
+  NAME_TAKEN: 'Tên này đã có người dùng',
+  WRONG_PIN: 'Sai PIN cho tên này',
+  ROOM_FULL: 'Phòng đã đủ 4 người',
+  GAME_STARTED: 'Ván đã bắt đầu, chỉ người trong ván mới vào lại được',
+  NOT_SEATED: 'Bạn chưa có ghế trong phòng',
+  NOT_HOST: 'Chỉ chủ phòng mới bắt đầu được',
+  NOT_ENOUGH_PLAYERS: 'Cần ít nhất 2 người',
+  GAME_NOT_RUNNING: 'Ván không còn diễn ra',
+  STALE_VERSION: 'Bàn vừa thay đổi, hãy xem lại rồi đi tiếp',
+};
+
+/** Message for a server or engine error code. */
+export function serverErrorText(code: string, retryAfterMs?: number | null): string {
+  if (code === 'LOCKED') {
+    const min = Math.max(1, Math.ceil((retryAfterMs ?? 60_000) / 60_000));
+    return `Sai PIN quá nhiều lần. Thử lại sau ${min} phút`;
+  }
+  if (code in ERROR_TEXT) return ERROR_TEXT[code as ErrorCode];
+  return SERVER_TEXT[code] ?? 'Có lỗi, thử lại nhé';
+}
