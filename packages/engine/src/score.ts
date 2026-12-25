@@ -1,5 +1,8 @@
 import { CARD_BY_ID, NOBLE_BY_ID, emptyGems } from './cards';
-import { GEMS, TOKENS, type GameState, type GemCounts, type PlayerState, type TokenCounts } from './types';
+import { GEMS, TOKENS, type GameState, type GemCounts, type Phase, type PlayerState, type TokenCounts } from './types';
+
+/** The parts of a seat that scoring needs; satisfied by both PlayerState and a player view. */
+export type ScoredSeat = Pick<PlayerState, 'id' | 'purchased' | 'nobles'>;
 
 export function findPlayer(state: GameState, playerId: string): PlayerState | undefined {
   return state.players.find((p) => p.id === playerId);
@@ -10,13 +13,13 @@ export function tokenTotal(tokens: TokenCounts): number {
 }
 
 /** Bonuses come from purchased cards only; reserved cards give nothing. */
-export function bonusesOf(player: PlayerState): GemCounts {
+export function bonusesOf(player: Pick<PlayerState, 'purchased'>): GemCounts {
   const bonuses = emptyGems();
   for (const id of player.purchased) bonuses[CARD_BY_ID[id]!.bonus]++;
   return bonuses;
 }
 
-export function scoreOf(player: PlayerState): number {
+export function scoreOf(player: Pick<PlayerState, 'purchased' | 'nobles'>): number {
   const cardPoints = player.purchased.reduce((n, id) => n + CARD_BY_ID[id]!.points, 0);
   const noblePoints = player.nobles.reduce((n, id) => n + NOBLE_BY_ID[id]!.points, 0);
   return cardPoints + noblePoints;
@@ -67,7 +70,7 @@ export function paymentFor(state: GameState, playerId: string, cardId: string): 
 }
 
 /** Highest score wins; ties go to fewer purchased cards; a full tie is shared. */
-export function getWinners(state: GameState): string[] {
+export function getWinners(state: { phase: Phase; players: readonly ScoredSeat[] }): string[] {
   if (state.phase !== 'finished') return [];
   const best = Math.max(...state.players.map(scoreOf));
   const top = state.players.filter((p) => scoreOf(p) === best);
