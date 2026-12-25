@@ -124,7 +124,7 @@ function Notice({ title, hint, children }: { title: string; hint: string; childr
 function ConnLine({ snap }: { snap: Snapshot }) {
   const text = snap.conn === 'open' ? (snap.pending ? T.sending : T.connected) : snap.conn === 'offline' ? T.offline : T.connecting;
   return (
-    <p class={`conn conn-${snap.conn}`} role="status">
+    <p class={`conn conn-${snap.conn}`} role="status" data-room-version={snap.room?.version ?? ''}>
       <span class="conn-dot" aria-hidden="true" />
       {text}
     </p>

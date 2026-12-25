@@ -1,10 +1,11 @@
-import { legalActions, type Action } from '@encore/engine';
+import { legalActions, tokenTotal, type Action } from '@encore/engine';
 import { describe, expect, it } from 'vitest';
 import {
   LOCK_MS,
   MAX_FAILS,
   abandon,
   act,
+  applyScenario,
   join,
   migrate,
   newRecord,
@@ -226,5 +227,57 @@ describe('abandon and migration', () => {
     expect(migrate(JSON.parse(JSON.stringify(r)))).toEqual(r);
     expect(() => migrate({ schemaVersion: 999 })).toThrow();
     expect(() => migrate(null)).toThrow();
+  });
+});
+
+describe('test scenarios (local end-to-end runs only)', () => {
+  it('brings the current player to 10 tokens so the next take forces a discard', async () => {
+    const { r } = await playing(2);
+    const res = applyScenario(r, 'discard', NOW);
+    if (!res.ok) throw new Error(res.code);
+    const seat = currentSeat(res.record);
+    const p = res.record.game!.players.find((x) => x.id === seat)!;
+    expect(tokenTotal(p.tokens)).toBe(10);
+    expect(res.record.version).toBe(r.version + 1);
+    const take = legalActions(res.record.game!, seat).find((a) => a.type === 'takeDifferent' && a.gems.length === 3)!;
+    const after = act(res.record, seat, { actionId: 'scenario-take', expectedVersion: res.record.version, action: take }, NOW);
+    expect(after.record.game!.phase).toBe('discard');
+  });
+
+  it('qualifies the current player for two nobles so the turn ends in a choice', async () => {
+    const { r } = await playing(2);
+    const res = applyScenario(r, 'nobles', NOW);
+    if (!res.ok) throw new Error(res.code);
+    const seat = currentSeat(res.record);
+    const take = legalActions(res.record.game!, seat).find((a) => a.type === 'takeDifferent')!;
+    const after = act(res.record, seat, { actionId: 'scenario-nobles', expectedVersion: res.record.version, action: take }, NOW);
+    expect(after.record.game!.phase).toBe('chooseNoble');
+  });
+
+  it('keeps every card and token accounted for', async () => {
+    const { r } = await playing(4);
+    for (const name of ['discard', 'nobles'] as const) {
+      const res = applyScenario(r, name, NOW);
+      if (!res.ok) throw new Error(res.code);
+      const g = res.record.game!;
+      const cards = [
+        ...Object.values(g.decks).flat(),
+        ...Object.values(g.market).flat().filter((c) => c !== null),
+        ...g.players.flatMap((p) => [...p.purchased, ...p.reserved.map((x) => x.cardId)]),
+      ];
+      expect(new Set(cards).size).toBe(90);
+      for (const t of ['white', 'blue', 'green', 'red', 'black', 'gold'] as const) {
+        const total = g.bank[t] + g.players.reduce((s, p) => s + p.tokens[t], 0);
+        const before = r.game!.bank[t] + r.game!.players.reduce((s, p) => s + p.tokens[t], 0);
+        expect(total).toBe(before);
+      }
+    }
+  });
+
+  it('refuses unknown scenarios and rooms that are not playing', async () => {
+    const { r } = await playing(2);
+    expect(applyScenario(r, 'nope', NOW)).toMatchObject({ ok: false });
+    const { r: lobbyRoom } = await lobby(['Lan', 'Minh']);
+    expect(applyScenario(lobbyRoom, 'discard', NOW)).toMatchObject({ ok: false, code: 'GAME_NOT_RUNNING' });
   });
 });

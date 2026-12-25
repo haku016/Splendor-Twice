@@ -54,6 +54,13 @@ export default {
       return env.ROOMS.getByName(code).fetch(request);
     }
 
+    // Local browser tests only. Deploys never set E2E_HOOKS, so this route does not exist there.
+    const hook = /^\/api\/test\/rooms\/([A-Z0-9]+)\/scenario\/([a-z]+)$/.exec(url.pathname);
+    if (hook && request.method === 'POST' && (env as { E2E_HOOKS?: string }).E2E_HOOKS === '1') {
+      const ok = await env.ROOMS.getByName(hook[1]!).scenario(hook[2]!);
+      return new Response(null, { status: ok ? 204 : 409 });
+    }
+
     return new Response('not found', { status: 404 });
   },
 } satisfies ExportedHandler<Env>;

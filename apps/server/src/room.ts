@@ -8,7 +8,7 @@ import {
   type ClientMessage,
   type ServerMessage,
 } from '@encore/protocol';
-import { abandon, act, join, migrate, newRecord, resume, roomView, start, type RoomRecord } from './core';
+import { abandon, act, applyScenario, join, migrate, newRecord, resume, roomView, start, type RoomRecord } from './core';
 
 /** Rooms with no activity for this long are deleted by an alarm. */
 export const ROOM_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -40,6 +40,16 @@ export class Room extends DurableObject<Env> {
   async create(code: string): Promise<boolean> {
     if (this.record) return false;
     await this.persist(newRecord(code, Date.now()));
+    return true;
+  }
+
+  /** Browser tests only: the Worker exposes this when E2E_HOOKS is set. */
+  async scenario(name: string): Promise<boolean> {
+    if (!this.record) return false;
+    const res = applyScenario(this.record, name, Date.now());
+    if (!res.ok) return false;
+    await this.persist(res.record);
+    this.broadcast();
     return true;
   }
 

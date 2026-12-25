@@ -1,4 +1,17 @@
-import { applyAction, playerView, setupGame, type Action, type GameState } from '@encore/engine';
+import {
+  CARD_BY_ID,
+  GEMS,
+  NOBLE_BY_ID,
+  TIERS,
+  applyAction,
+  bonusesOf,
+  clone,
+  playerView,
+  setupGame,
+  tokenTotal,
+  type Action,
+  type GameState,
+} from '@encore/engine';
 import {
   NAME_MAX,
   describeTurn,
@@ -264,4 +277,54 @@ export function roomView(r: RoomRecord, viewer: string | null, online: ReadonlyS
     abandonedBy: r.abandonedBy,
     you: seated,
   };
+}
+
+// ---------------------------------------------------------------- end-to-end test scenarios
+
+export type ScenarioName = 'discard' | 'nobles';
+
+/**
+ * Rearranges a running game so browser tests can reach rare phases quickly. Only reachable
+ * through a route that exists when the E2E_HOOKS variable is set, which deploys never set.
+ * Cards and tokens are moved, never created, so the game stays consistent.
+ */
+export function applyScenario(r: RoomRecord, name: string, now: number): Simple {
+  if (r.status !== 'playing' || !r.game || r.game.phase !== 'action') return { ok: false, code: 'GAME_NOT_RUNNING' };
+  const game: GameState = clone(r.game);
+  const p = game.players[game.current]!;
+
+  if (name === 'discard') {
+    // Up to exactly 10 tokens while leaving at least one of every colour in the bank.
+    let moved = true;
+    while (tokenTotal(p.tokens) < 10 && moved) {
+      moved = false;
+      for (const g of GEMS) {
+        if (tokenTotal(p.tokens) >= 10) break;
+        if (game.bank[g] > 1) {
+          game.bank[g]--;
+          p.tokens[g]++;
+          moved = true;
+        }
+      }
+    }
+    if (tokenTotal(p.tokens) !== 10) return { ok: false, code: 'GAME_NOT_RUNNING' };
+  } else if (name === 'nobles') {
+    const [a, b] = game.nobles;
+    if (!a || !b) return { ok: false, code: 'GAME_NOT_RUNNING' };
+    const need = bonusesOf(p);
+    for (const g of GEMS) {
+      const want = Math.max(NOBLE_BY_ID[a]!.requires[g] ?? 0, NOBLE_BY_ID[b]!.requires[g] ?? 0);
+      for (let have = need[g]; have < want; have++) {
+        // Take a matching card from the bottom of any deck; the market stays as it is.
+        const tier = TIERS.find((t) => game.decks[t].some((id) => CARD_BY_ID[id]!.bonus === g));
+        if (!tier) return { ok: false, code: 'GAME_NOT_RUNNING' };
+        const deck = game.decks[tier];
+        const idx = deck.map((id) => CARD_BY_ID[id]!.bonus).lastIndexOf(g);
+        p.purchased.push(deck.splice(idx, 1)[0]!);
+      }
+    }
+  } else {
+    return { ok: false, code: 'BAD_MESSAGE' };
+  }
+  return { ok: true, record: touch({ ...r, game }, now) };
 }

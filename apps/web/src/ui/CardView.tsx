@@ -24,7 +24,7 @@ export function CardView({ cardId, flag, onClick }: CardViewProps) {
   const art = useTheme().image(cardKey(card.bonus, card.tier));
   const label = cardLabel(cardId) + (flag ? `, ${flag === '✓' ? 'mua được' : `mua được với ${flag.slice(1)} vàng`}` : '');
   return (
-    <button type="button" class={`card gem-${card.bonus}`} onClick={onClick} aria-label={label} disabled={!onClick}>
+    <button type="button" class={`card gem-${card.bonus}`} data-card={cardId} onClick={onClick} aria-label={label} disabled={!onClick}>
       <span class="card-art" aria-hidden="true" style={bg(art)} />
       <span class="card-top" aria-hidden="true">
         <span class="card-points">{card.points > 0 ? card.points : ''}</span>

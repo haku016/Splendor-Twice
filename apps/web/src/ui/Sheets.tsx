@@ -150,6 +150,7 @@ export function NobleChooser({ options, ctx }: { options: string[]; ctx: ActionC
             key={id}
             type="button"
             class="noble-choice"
+            data-noble={id}
             aria-label={nobleLabel(id)}
             onClick={() => ctx.onAction({ type: 'chooseNoble', nobleId: id })}
           >

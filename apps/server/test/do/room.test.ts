@@ -169,6 +169,14 @@ describe('worker routes', () => {
     expect(plain.status).toBe(426);
   });
 
+  it('has no test hooks unless E2E_HOOKS is set', async () => {
+    const { code } = await startedRoom();
+    const res = await exports.default.fetch(
+      new Request(`${BASE}/api/test/rooms/${code}/scenario/discard`, { method: 'POST', headers: { Origin: ORIGIN } }),
+    );
+    expect(res.status).toBe(404);
+  });
+
   it('tells clients of an unknown room that it does not exist', async () => {
     const c = await Client.open('ZZZZZZ');
     c.send({ t: 'hello', v: PROTOCOL_VERSION });
