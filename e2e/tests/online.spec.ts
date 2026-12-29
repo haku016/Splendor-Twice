@@ -40,7 +40,7 @@ function deviceOptions(info: { project: { use: Record<string, unknown> } }) {
 test.describe('online', () => {
   test.describe.configure({ timeout: 6 * 60_000 });
 
-  test('lobby: create, share code, join and start', async ({ browser }, info) => {
+  test('lobby: create, share code, join and start', { tag: '@layout' }, async ({ browser }, info) => {
     const opts = deviceOptions(info);
     const host = await newPlayer(browser, 'Lan', '135790', opts);
     const code = await createRoom(host);
@@ -62,7 +62,7 @@ test.describe('online', () => {
   });
 
   for (const n of [2, 4]) {
-    test(`${n} players play a full game to the end screen`, async ({ browser }, info) => {
+    test(`${n} players play a full game to the end screen`, { tag: n === 2 ? ['@layout'] : [] }, async ({ browser }, info) => {
       const { players } = await room(browser, n, deviceOptions(info));
       let steps = 0;
       while (players[0]!.view()!.status === 'playing') {

@@ -44,13 +44,13 @@ async function startTwoPlayerGame(page: Page) {
   await page.getByRole('button', { name: 'Bắt đầu' }).click();
 }
 
-test('home screen fits the phone', async ({ page }, info) => {
+test('home screen fits the screen', { tag: '@layout' }, async ({ page }, info) => {
   await page.goto('/');
   await noHorizontalScroll(page);
   await page.screenshot({ path: `test-results/shots/${info.project.name}-home.png`, fullPage: true, animations: 'disabled' });
 });
 
-test('a few turns on one device without layout problems', async ({ page }, info) => {
+test('a few turns on one device without layout problems', { tag: '@layout' }, async ({ page }, info) => {
   await startTwoPlayerGame(page);
   const curtain = page.getByRole('button', { name: 'Tôi là người này' });
   await page.screenshot({ path: `test-results/shots/${info.project.name}-curtain.png`, animations: 'disabled' });
@@ -87,7 +87,7 @@ test('a few turns on one device without layout problems', async ({ page }, info)
   await page.screenshot({ path: `test-results/shots/${info.project.name}-opponent.png`, animations: 'disabled' });
 });
 
-test('reload keeps the local game', async ({ page }) => {
+test('reload keeps the local game', { tag: '@layout' }, async ({ page }) => {
   await startTwoPlayerGame(page);
   const first = await curtainName(page);
   await page.getByRole('button', { name: 'Tôi là người này' }).click();
@@ -100,7 +100,7 @@ test('reload keeps the local game', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Đỏ, còn 2 viên/ })).toBeVisible();
 });
 
-test('four players fit on a phone', async ({ page }, info) => {
+test('four players fit on the screen', { tag: '@layout' }, async ({ page }, info) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Thêm người chơi' }).click();
   await page.getByRole('button', { name: 'Thêm người chơi' }).click();

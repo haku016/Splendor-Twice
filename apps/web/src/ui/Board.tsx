@@ -117,7 +117,7 @@ export function Board(props: BoardProps) {
             </button>
           )}
         </header>
-        {props.status}
+        {props.status && <div class="board-status">{props.status}</div>}
         {view.finalRound && !finished && <div class="final-banner" role="status">{T.finalRound(lastSeat.name)}</div>}
 
         <section aria-label={T.players} class="opponents" style={{ '--count': Math.max(1, opponents.length) }}>
@@ -142,7 +142,7 @@ export function Board(props: BoardProps) {
           ))}
         </section>
 
-        <section aria-label={T.nobles}>
+        <section aria-label={T.nobles} class="nobles-section">
           <div class="nobles">
             {view.nobles.map((id) => (
               <button key={id} type="button" class="noble-choice" aria-label={nobleLabel(id)} onClick={() => setOpen({ kind: 'noble', id })}>
@@ -152,32 +152,34 @@ export function Board(props: BoardProps) {
           </div>
         </section>
 
-        {([3, 2, 1] as const).map((tier) => (
-          <section key={tier} class="tier" aria-label={T.tier(tier)}>
-            <div class="tier-head">
-              <span class="tier-name">{T.tier(tier)}</span>
-              <button
-                type="button"
-                class="deck-button"
-                disabled={view.deckCounts[tier] === 0}
-                onClick={() => setOpen({ kind: 'deck', tier })}
-              >
-                {view.deckCounts[tier] > 0 ? T.deckLeft(view.deckCounts[tier]) : T.deckEmpty}
-              </button>
-            </div>
-            <div class="cards">
-              {view.market[tier].map((id, slot) =>
-                id ? (
-                  <CardView key={id} cardId={id} flag={buyFlag(id)} onClick={() => setOpen({ kind: 'card', cardId: id, source: 'market' })} />
-                ) : (
-                  <div key={`empty-${slot}`} class="card-slot" aria-label="Ô trống" />
-                ),
-              )}
-            </div>
-          </section>
-        ))}
+        <div class="market">
+          {([3, 2, 1] as const).map((tier) => (
+            <section key={tier} class="tier" aria-label={T.tier(tier)}>
+              <div class="tier-head">
+                <span class="tier-name">{T.tier(tier)}</span>
+                <button
+                  type="button"
+                  class="deck-button"
+                  disabled={view.deckCounts[tier] === 0}
+                  onClick={() => setOpen({ kind: 'deck', tier })}
+                >
+                  {view.deckCounts[tier] > 0 ? T.deckLeft(view.deckCounts[tier]) : T.deckEmpty}
+                </button>
+              </div>
+              <div class="cards">
+                {view.market[tier].map((id, slot) =>
+                  id ? (
+                    <CardView key={id} cardId={id} flag={buyFlag(id)} onClick={() => setOpen({ kind: 'card', cardId: id, source: 'market' })} />
+                  ) : (
+                    <div key={`empty-${slot}`} class="card-slot" aria-label="Ô trống" />
+                  ),
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
 
-        <section aria-label={T.bank}>
+        <section aria-label={T.bank} class="bank-section">
           <p class="section-label">{T.bank}</p>
           <div class="bank">
             {TOKENS.map((t) => {
@@ -219,42 +221,42 @@ export function Board(props: BoardProps) {
         <p class="last-move" aria-live="polite">
           {props.lastMove ? `${T.lastMove}: ${props.lastMove}` : ''}
         </p>
-      </main>
 
-      {mine && (
-        <Dock active={myTurn}>
-          <div class="dock-head">
-            <span class="dock-name">{mine.name}</span>
-            <button type="button" class="icon-button" onClick={() => setOpen({ kind: 'reserved' })}>
-              {T.reservedCount(mine.reserved.length)}
-            </button>
-            <span class="dock-score" aria-label={`${scoreOf(mine)} ${T.points}`}>
-              {scoreOf(mine)}
-              <small>{T.points}</small>
-            </span>
-          </div>
-          <MyHoldings seat={mine} />
-          {myTurn && view.phase === 'action' && (
-            <div class="dock-actions">
-              {onlyPass ? (
-                <ActionButton ctx={ctx} action={{ type: 'pass' }} label={T.pass} primary />
-              ) : takeAction ? (
-                <>
-                  <button type="button" class="btn" onClick={() => setSelection({})}>
-                    {T.clear}
-                  </button>
-                  <ActionButton ctx={ctx} action={takeAction} label={T.confirmTake} primary />
-                </>
-              ) : (
-                <span class="reason">{T.pickTokens}</span>
-              )}
+        {mine && (
+          <Dock active={myTurn}>
+            <div class="dock-head">
+              <span class="dock-name">{mine.name}</span>
+              <button type="button" class="icon-button" onClick={() => setOpen({ kind: 'reserved' })}>
+                {T.reservedCount(mine.reserved.length)}
+              </button>
+              <span class="dock-score" aria-label={`${scoreOf(mine)} ${T.points}`}>
+                {scoreOf(mine)}
+                <small>{T.points}</small>
+              </span>
             </div>
-          )}
-          {takeAction?.type === 'takeDifferent' && takeAction.gems.length === 1 && view.bank[takeAction.gems[0]!] >= 4 && (
-            <span class="reason">{T.tapAgainForTwo}</span>
-          )}
-        </Dock>
-      )}
+            <MyHoldings seat={mine} />
+            {myTurn && view.phase === 'action' && (
+              <div class="dock-actions">
+                {onlyPass ? (
+                  <ActionButton ctx={ctx} action={{ type: 'pass' }} label={T.pass} primary />
+                ) : takeAction ? (
+                  <>
+                    <button type="button" class="btn" onClick={() => setSelection({})}>
+                      {T.clear}
+                    </button>
+                    <ActionButton ctx={ctx} action={takeAction} label={T.confirmTake} primary />
+                  </>
+                ) : (
+                  <span class="reason">{T.pickTokens}</span>
+                )}
+              </div>
+            )}
+            {takeAction?.type === 'takeDifferent' && takeAction.gems.length === 1 && view.bank[takeAction.gems[0]!] >= 4 && (
+              <span class="reason">{T.tapAgainForTwo}</span>
+            )}
+          </Dock>
+        )}
+      </main>
 
       {open?.kind === 'card' && (
         <CardSheet cardId={open.cardId} source={open.source} me={mine} ctx={ctx} onClose={() => setOpen(null)} />

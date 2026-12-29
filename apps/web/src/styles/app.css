@@ -322,6 +322,12 @@ input {
 }
 
 /* ---------- market ---------- */
+.market {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .tier {
   display: flex;
   flex-direction: column;
@@ -396,6 +402,8 @@ input {
   color: #ffffff;
   overflow: hidden;
   text-align: left;
+  /* Points, bonus and cost are sized in cqw so they grow with the card on big screens. */
+  container-type: inline-size;
 }
 
 .card-art {
@@ -417,7 +425,7 @@ input {
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 3px 4px;
+  padding: clamp(3px, 3cqw, 8px) clamp(4px, 4cqw, 10px);
 }
 
 .card-top {
@@ -428,12 +436,12 @@ input {
 .card-cost {
   flex-wrap: wrap;
   background: linear-gradient(0deg, rgba(10, 4, 18, 0.8), transparent);
-  padding-top: 8px;
+  padding-top: clamp(8px, 8cqw, 16px);
 }
 
 .card-points {
   font-weight: 800;
-  font-size: 20px;
+  font-size: clamp(20px, 24cqw, 38px);
   line-height: 1;
   text-shadow: 0 1px 2px #000;
   min-width: 1ch;
@@ -442,12 +450,12 @@ input {
 .card-bonus {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: clamp(22px, 22cqw, 38px);
+  height: clamp(22px, 22cqw, 38px);
   border-radius: 50%;
   background: var(--fill);
   color: var(--gink);
-  font-size: 14px;
+  font-size: clamp(14px, 14cqw, 24px);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
 }
 
@@ -467,16 +475,23 @@ input {
   font-variant-numeric: tabular-nums;
 }
 
+.card .pip {
+  min-width: clamp(18px, 17cqw, 30px);
+  height: clamp(18px, 17cqw, 30px);
+  border-radius: 999px;
+  font-size: clamp(12px, 11cqw, 18px);
+}
+
 .card-flag {
   position: absolute;
-  top: 28px;
+  top: clamp(28px, 30cqw, 54px);
   left: 50%;
   transform: translateX(-50%);
   border-radius: 999px;
   padding: 1px 6px;
   background: var(--mint);
   color: #ffffff;
-  font-size: 12px;
+  font-size: clamp(12px, 10cqw, 16px);
   font-weight: 800;
   white-space: nowrap;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
@@ -1043,6 +1058,152 @@ input {
   .token {
     width: 56px;
     height: 56px;
+  }
+}
+
+/*
+ * Laptop: two columns that fit the screen without scrolling. The market is sized from the
+ * window height (three rows of 5:7 cards) and capped by the width left over by the side panel.
+ */
+@media (min-width: 1024px) and (min-height: 560px) {
+  :root {
+    --side-w: clamp(320px, 26vw, 420px);
+    --tier-gap: 12px;
+    --col-gap: 32px;
+    --card-w: min(
+      calc((100dvh - 40px - 48px - 2 * var(--tier-gap)) / 3 / 1.4),
+      /* 5 columns (deck + 4 cards); 48px page padding, 32px slack for a scrollbar */
+      calc((100vw - var(--side-w) - var(--col-gap) - 4 * var(--tier-gap) - 48px - 32px) / 5),
+      200px
+    );
+  }
+
+  .board {
+    max-width: none;
+    min-height: 100dvh;
+    padding: calc(env(safe-area-inset-top) + 20px) 24px 20px;
+    display: grid;
+    grid-template-columns: max-content var(--side-w);
+    /* The last row soaks up the market's extra height so the side panel stays packed. */
+    grid-template-rows: repeat(8, auto) 1fr;
+    grid-template-areas:
+      'market top'
+      'market status'
+      'market banner'
+      'market opp'
+      'market nobles'
+      'market bank'
+      'market dock'
+      'market last'
+      'market .';
+    column-gap: var(--col-gap);
+    row-gap: 0;
+    justify-content: center;
+  }
+
+  .board > :not(.market) {
+    margin-bottom: 12px;
+  }
+
+  .topbar { grid-area: top; }
+  .board-status { grid-area: status; }
+  .final-banner { grid-area: banner; }
+  .opponents { grid-area: opp; }
+  .nobles-section { grid-area: nobles; }
+  .bank-section { grid-area: bank; }
+  .last-move { grid-area: last; }
+
+  .market {
+    grid-area: market;
+    align-self: start;
+    gap: var(--tier-gap);
+  }
+
+  /* Each tier is one row: the deck as a face-down card, then the four open cards. */
+  .tier {
+    display: grid;
+    grid-template-columns: var(--card-w) auto;
+    gap: var(--tier-gap);
+  }
+
+  .cards {
+    grid-template-columns: repeat(4, var(--card-w));
+    gap: var(--tier-gap);
+  }
+
+  .tier-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .tier-name {
+    text-align: center;
+  }
+
+  .deck-button {
+    flex: 1;
+    border-radius: var(--r-card);
+    border: 2px solid #ffffff;
+    background:
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 6px, transparent 6px 12px),
+      linear-gradient(160deg, #6b2a5f, var(--cinema));
+    color: #ffd9e8;
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  .deck-button::after {
+    content: none;
+  }
+
+  .opponents {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .nobles {
+    flex-wrap: wrap;
+  }
+
+  .token {
+    width: clamp(44px, calc((var(--side-w) - 5 * var(--gap)) / 6), 56px);
+    height: clamp(44px, calc((var(--side-w) - 5 * var(--gap)) / 6), 56px);
+  }
+
+  /* My seat sits in the side panel instead of floating over the page. */
+  .dock {
+    grid-area: dock;
+    position: static;
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    background: var(--surface);
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 12px;
+  }
+
+  .dock.active {
+    border: 2px solid var(--mint);
+  }
+
+  .dock.active .dock-inner::before {
+    content: none;
+  }
+
+  .dock-inner {
+    max-width: none;
+  }
+
+  /* Sheets become centred dialogs instead of bottom drawers. */
+  .backdrop {
+    align-items: center;
+  }
+
+  .sheet {
+    max-height: 86dvh;
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    padding: 20px;
   }
 }
 
