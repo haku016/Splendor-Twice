@@ -51,8 +51,13 @@ jobs:
             exit 1
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
+      # A new workers.dev address can take a few minutes to go live after the first deploy.
       - name: Server answers
-        run: curl --fail --silent --show-error --retry 5 --retry-delay 3 "${{ steps.url.outputs.url }}/api/health"
+        env:
+          SERVER_URL: ${{ steps.url.outputs.url }}
+        run: |
+          echo "Server: $SERVER_URL"
+          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 6 --max-time 10 "$SERVER_URL/api/health"
 
   web:
     needs: server
